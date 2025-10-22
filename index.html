@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kite AI — Wind Runner Day 12 Pro</title>
+<style>
+:root{
+  --bg1:#081126;--bg2:#0b2540;--accent:#7c3aed;--accent2:#06b6d4;
+  --success:#10b981;--danger:#ef4444;--gold:#facc15;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,system-ui,Roboto,Arial,sans-serif;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:#e6eef8;display:grid;place-items:center;min-height:100vh;padding:20px;
+}
+.wrap{max-width:960px;width:100%}
+.card{background:rgba(255,255,255,0.03);border-radius:16px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,0.5);}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{margin:0;font-size:18px}
+.meta{font-size:13px;opacity:0.8}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;
+  border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.1)}
+.opt{background:rgba(255,255,255,0.04);padding:12px;border-radius:10px;border:1px solid transparent;
+  cursor:pointer;text-align:left;transition:all .2s}
+.opt:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.4);}
+.opt.correct{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3);color:var(--success)}
+.opt.wrong{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--danger)}
+.side{background:rgba(255,255,255,0.02);border-radius:14px;padding:12px}
+.progress-outer{height:8px;background:rgba(255,255,255,0.06);border-radius:999px;margin-bottom:10px;overflow:hidden}
+.progress-inner{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.badge{display:inline-block;padding:8px 12px;border-radius:999px;background:linear-gradient(90deg,var(--gold),#f97316);color:#111;font-weight:700}
+.link{display:inline-block;margin-top:10px;background:rgba(255,255,255,0.05);padding:8px 10px;border-radius:8px;color:#fff;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<header>
+  <div>
+    <h1>🪁 Kite AI — Wind Runner Day 12 (Pro)</h1>
+    <div class="meta">10 fresh questions • Timer • Streaks • Share your score!</div>
+  </div>
+  <div class="meta">@LOVE_MONIKA55</div>
+</header>
+
+<div class="grid">
+<div>
+  <div id="start" style="text-align:center">
+    <h2>Ready for Day 12?</h2>
+    <p class="meta">Theme: AI Identity & Decentralized Creativity</p>
+    <button class="btn" id="startBtn">Start Quiz</button>
+  </div>
+
+  <div id="quiz" style="display:none">
+    <div id="qcount" class="meta"></div>
+    <h3 id="question"></h3>
+    <div id="options"></div>
+    <button id="next" class="btn secondary" style="margin-top:10px;display:none">Next</button>
+  </div>
+
+  <div id="result" style="display:none;text-align:center">
+    <h2>Quiz Completed!</h2>
+    <div id="scoreText" style="margin:8px 0"></div>
+    <span id="badge" class="badge"></span><br>
+    <a id="tweetShare" class="link" target="_blank">Share on X</a>
+    <br><button id="restart" class="btn" style="margin-top:10px">Restart</button>
+  </div>
+</div>
+
+<div class="side">
+  <div class="meta">Progress</div>
+  <div class="progress-outer"><div id="bar" class="progress-inner"></div></div>
+  <div class="meta">Score: <span id="score">0</span></div>
+  <div class="meta">Streak: <span id="streak">0</span></div>
+  <div class="meta">Best: <span id="best">0</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const q=[
+{q:"What does “AI Identity” mean in the Kite AI ecosystem?",opts:["Permanent on-chain identity","Temporary nickname","Random code","Chatbot name"],a:0},
+{q:"Why is decentralization important for creators?",opts:["Full control and proof","Hides work","Blocks sharing","Reduces creativity"],a:1},
+{q:"What is a key advantage of on-chain AI creativity?",opts:["Verifiable & transparent","Deleted after 24h","Admins only","Needs central servers"],a:0},
+{q:"Purpose of the Wind Runner campaign?",opts:["Motivate verified creators","Promote one company","Restrict formats","Sell NFTs"],a:3},
+{q:"How to build trust within Kite AI?",opts:["Complete daily missions","Copy others","Hide profile","Skip verification"],a:0},
+{q:"Pro Mode means?",opts:["Timed advanced quiz","Random mode","No scoring","Offline play"],a:2},
+{q:"Which element verifies unique content?",opts:["Smart contract hash","Screenshot","Excel","Manual"],a:1},
+{q:"Why maintain streaks?",opts:["Earn SBTs & rank up","Skip missions","Reset board","Avoid comp"],a:0},
+{q:"Long-term vision of Kite AI?",opts:["Empower global creators","Control AI data","Limit users","End open-source"],a:3},
+{q:"How to prove participation?",opts:["Share link & tag @GoKiteAI","Send privately","Wait for admin","Don't share"],a:1}
+];
+
+let i=0,score=0,streak=0;
+let best=parseInt(localStorage.getItem('best12')||'0');
+const total=q.length;
+const qcount=document.getElementById('qcount');
+const question=document.getElementById('question');
+const options=document.getElementById('options');
+const next=document.getElementById('next');
+const scoreEl=document.getElementById('score');
+const streakEl=document.getElementById('streak');
+const bestEl=document.getElementById('best');
+const bar=document.getElementById('bar');
+const scoreText=document.getElementById('scoreText');
+const badge=document.getElementById('badge');
+
+bestEl.textContent=best;
+
+document.getElementById('startBtn').onclick=()=>{document.getElementById('start').style.display='none';document.getElementById('quiz').style.display='block';load();};
+document.getElementById('next').onclick=()=>{i++;if(i<total)load();else end();};
+document.getElementById('restart').onclick=()=>location.reload();
+
+function load(){
+  const item=q[i];
+  qcount.textContent=`Question ${i+1} / ${total}`;
+  question.textContent=item.q;
+  options.innerHTML='';
+  item.opts.forEach((t,idx)=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=t;
+    b.onclick=()=>choose(idx,b);
+    options.appendChild(b);
+  });
+  next.style.display='none';
+  bar.style.width=(i/total*100)+'%';
+}
+
+function choose(idx,btn){
+  const item=q[i];
+  const all=[...options.children];
+  all.forEach(o=>o.disabled=true);
+  if(idx===item.a){btn.classList.add('correct');score++;streak++;}
+  else{btn.classList.add('wrong');all[item.a].classList.add('correct');streak=0;}
+  scoreEl.textContent=score;streakEl.textContent=streak;
+  next.style.display='inline-block';
+}
+
+function end(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').style.display='block';
+  scoreText.textContent=`You scored ${score} / ${total}`;
+  badge.textContent=score>8?'Pro Legend':score>6?'Pro Expert':score>4?'Pro Rookie':'Pro Learner';
+  if(score>best){best=score;localStorage.setItem('best12',best);}
+  const tweet=encodeURIComponent(`I scored ${score}/${total} on Kite AI Wind Runner Day 12! 🌬️ Try now: https://love-monika55.github.io/kite-ai-windrunner-quiz/day12/ #KiteAI #WindRunner`);
+  document.getElementById('tweetShare').href=`https://twitter.com/intent/tweet?text=${tweet}`;
+}
+</script>
+</body>
+</html>
